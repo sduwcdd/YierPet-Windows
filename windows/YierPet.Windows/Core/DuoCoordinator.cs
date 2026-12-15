@@ -29,7 +29,7 @@ public sealed class DuoCoordinator : IDisposable
     public ReminderService Reminders { get; }
     public InteractionPhase Phase { get; private set; }
     public bool IsInteracting => Phase != InteractionPhase.Independent;
-    public bool BothEnabled => Settings.YierVisible && Settings.BubuVisible;
+    public bool BothEnabled => Settings.DesktopEnabled && Settings.YierVisible && Settings.BubuVisible;
 
     public DuoCoordinator(AppSettings settings, string? contentRoot = null, string? userRoot = null)
     {
@@ -58,15 +58,26 @@ public sealed class DuoCoordinator : IDisposable
 
     public void Start()
     {
+        if (!Settings.DesktopEnabled || _timer.IsEnabled) return;
         Recall();
         _clock.Restart();
         _lastTick = 0;
         _timer.Start();
     }
 
+    public void Suspend()
+    {
+        _timer.Stop();
+        _clock.Stop();
+        _reminderVoice.Stop();
+        CancelInteraction();
+        Yier.Suspend();
+        Bubu.Suspend();
+    }
+
     public void Advance(double seconds)
     {
-        if (_disposed || seconds <= 0) return;
+        if (_disposed || !Settings.DesktopEnabled || seconds <= 0) return;
         _cooldown = Math.Max(0, _cooldown - seconds);
         _healthSeconds += seconds;
         if (_healthSeconds >= 30) { _healthSeconds = 0; Reminders.Tick(); }
@@ -107,7 +118,7 @@ public sealed class DuoCoordinator : IDisposable
                     Pair.Top = _yierTarget.Y;
                     Pair.SetSticker(Library, Library.Find(_interaction.AssetIds[0])!, 0, _interactionLeftCharacter);
                     Pair.Show();
-                    Yier.Hide(); Bubu.Hide();
+                    Yier.Suspend(); Bubu.Suspend();
                 }
             }
             else if (Phase == InteractionPhase.Greeting)
@@ -266,7 +277,7 @@ public sealed class DuoCoordinator : IDisposable
         Yier.Left = Math.Clamp(center + 65 - Yier.Width / 2, area.Left, Math.Max(area.Left, area.Right - Yier.Width));
         Yier.Top = Bubu.Top = Pair.Top;
         Pair.SetSticker(Library, catchAsset, 0, "bubu");
-        Pair.Show(); Yier.Hide(); Bubu.Hide();
+        Pair.Show(); Yier.Suspend(); Bubu.Suspend();
         return true;
     }
 
@@ -306,7 +317,7 @@ public sealed class DuoCoordinator : IDisposable
 
     public void PlayLibraryAsset(StickerAsset asset)
     {
-        if (!Library.IsEnabled(asset) || !asset.Reviewed) return;
+        if (!Settings.DesktopEnabled || !Library.IsEnabled(asset) || !asset.Reviewed) return;
         if (asset.Role is "pair" or "scene")
         {
             var rule = Library.AvailableInteractions.FirstOrDefault(r => r.Mode is "composite" or "scene" && r.AssetIds.Contains(asset.Id));
@@ -331,7 +342,11 @@ public sealed class DuoCoordinator : IDisposable
             _libraryWindow.Closed += (_, _) => _libraryWindow = null;
             _libraryWindow.Show();
         }
-        else _libraryWindow.Activate();
+        else
+        {
+            if (_libraryWindow.WindowState == WindowState.Minimized) _libraryWindow.WindowState = WindowState.Normal;
+            _libraryWindow.Activate();
+        }
     }
 
     public void OpenVoice(PetCharacter character = PetCharacter.Yier)
@@ -349,6 +364,7 @@ public sealed class DuoCoordinator : IDisposable
 
     private void OnLibraryChanged()
     {
+        if (!Settings.DesktopEnabled) return;
         if (IsInteracting) CancelInteraction();
         Yier.RefreshStickerAvailability(); Bubu.RefreshStickerAvailability();
     }
@@ -385,20 +401,24 @@ public sealed class DuoCoordinator : IDisposable
 
     public void SettingsChanged()
     {
-        CancelInteraction();
-        Yier.ResumeIndependent(); Bubu.ResumeIndependent();
-        ApplyVisibility();
+        if (Settings.DesktopEnabled)
+        {
+            CancelInteraction();
+            Yier.ResumeIndependent(); Bubu.ResumeIndependent();
+            ApplyVisibility();
+        }
         SettingsStore.Save(Settings);
     }
 
     private void ApplyVisibility()
     {
-        if (Settings.YierVisible) Yier.Show(); else Yier.Hide();
-        if (Settings.BubuVisible) Bubu.Show(); else Bubu.Hide();
+        if (Settings.DesktopEnabled && Settings.YierVisible) Yier.Show(); else Yier.Suspend();
+        if (Settings.DesktopEnabled && Settings.BubuVisible) Bubu.Show(); else Bubu.Suspend();
     }
 
     public void Recall()
     {
+        if (!Settings.DesktopEnabled) return;
         CancelInteraction();
         Yier.ResumeIndependent(); Bubu.ResumeIndependent();
         var area = SystemParameters.WorkArea;

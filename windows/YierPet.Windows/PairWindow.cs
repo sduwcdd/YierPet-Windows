@@ -10,6 +10,8 @@ public sealed class PairWindow : Window
 {
     private readonly Image _image = new() { Stretch = Stretch.Uniform };
     private bool _bubuOnLeft;
+    private StickerAsset? _current;
+    private int _frame = -1;
     public PairWindow(DuoCoordinator coordinator)
     {
         Width = 308; Height = 166;
@@ -43,6 +45,9 @@ public sealed class PairWindow : Window
     public void SetSticker(StickerLibrary library, StickerAsset asset, int frame, string leftCharacter)
     {
         _bubuOnLeft = leftCharacter == "bubu";
+        if (_current == asset && _frame == frame) return;
         _image.Source = library.Frame(asset, frame);
+        _current = asset;
+        _frame = frame;
     }
 }

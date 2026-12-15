@@ -54,3 +54,6 @@ build/
 /*.mp4
 
 !/voice-training/runtime/download_frontend.py
+
+/windows/DeskScene/node_modules/
+/windows/DeskScene/dist/

@@ -75,11 +75,26 @@ public partial class MainWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        if (!IsVisible || !_settings.DesktopEnabled) return;
         SetState(PetState.Idle);
         ScheduleBehavior();
     }
 
     private void Window_Closed(object? sender, EventArgs e)
+    {
+        StopTimers();
+    }
+
+    internal void Suspend()
+    {
+        _dragging = false;
+        if (IsMouseCaptured) ReleaseMouseCapture();
+        SpeechPopup.IsOpen = false;
+        StopTimers();
+        Hide();
+    }
+
+    private void StopTimers()
     {
         foreach (var timer in new[] { _frameTimer, _behaviorTimer, _walkTimer, _walkStopTimer, _throwTimer, _speechTimer })
             timer.Stop();
@@ -144,7 +159,7 @@ public partial class MainWindow : Window
 
     public void RefreshStickerAvailability()
     {
-        if (_sticker is not null && !_coordinator.Library.IsEnabled(_sticker)) SetState(PetState.Idle);
+        if (IsVisible && _sticker is not null && !_coordinator.Library.IsEnabled(_sticker)) SetState(PetState.Idle);
     }
 
     private void ScheduleBehavior()
@@ -364,7 +379,8 @@ public partial class MainWindow : Window
     private ContextMenu CreateMenu(bool includeTests)
     {
         var menu = new ContextMenu();
-        menu.Items.Add(new MenuItem { Header = $"{PetName} · 今天也要在一起", IsEnabled = false });
+        App.CurrentApp.AddModeMenu(menu);
+        menu.Items.Add(new Separator());
         var library = new MenuItem { Header = "表情与互动 · 上传 / 编辑" };
         library.Click += (_, _) => _coordinator.OpenLibrary();
         menu.Items.Add(library);
@@ -451,7 +467,7 @@ public partial class MainWindow : Window
         }
         menu.Items.Add(new Separator());
         var exit = new MenuItem { Header = "退出" };
-        exit.Click += (_, _) => Application.Current.Shutdown();
+        exit.Click += (_, _) => App.CurrentApp.Quit();
         menu.Items.Add(exit);
         return menu;
     }

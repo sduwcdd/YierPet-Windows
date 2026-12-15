@@ -33,22 +33,22 @@
                VerticalOffset="-6"
                AllowsTransparency="True"
                StaysOpen="False">
-            <Border Background="#FDFDFD"
-                    BorderBrush="#C8D4E8"
+            <Border Background="#FFF9F2"
+                    BorderBrush="#E9D5C4"
                     BorderThickness="1"
                     CornerRadius="12"
                     Padding="12,8"
                     MaxWidth="280">
                 <Border.Effect>
-                    <DropShadowEffect Color="#000000"
+                    <DropShadowEffect Color="#6E4634"
                                       BlurRadius="8"
                                       Direction="270"
                                       ShadowDepth="2"
-                                      Opacity="0.25" />
+                                      Opacity="0.15" />
                 </Border.Effect>
                 <TextBlock x:Name="SpeechText"
-                           Foreground="#17365D"
-                           FontSize="13"
+                           Foreground="#4C3428"
+                           FontFamily="Microsoft YaHei UI" FontSize="13"
                            TextWrapping="Wrap"
                            TextAlignment="Center" />
             </Border>

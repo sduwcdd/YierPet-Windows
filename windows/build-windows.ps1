@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $project = Join-Path $PSScriptRoot 'YierPet.Windows\YierPet.Windows.csproj'
-$releaseExecutable = Join-Path $PSScriptRoot 'YierPet.Windows\bin\Release\net8.0-windows\YierPet.Windows.exe'
+$releaseExecutable = Join-Path $PSScriptRoot 'YierPet.Windows\bin\Release\net8.0-windows10.0.17763.0\YierPet.Windows.exe'
 
 if ($Run) {
     Get-Process -Name 'YierPet.Windows' -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -16,7 +16,7 @@ dotnet build $project -c Release
 if ($LASTEXITCODE -ne 0) { throw "构建失败，dotnet 退出码：$LASTEXITCODE" }
 
 if ($Publish) {
-    & (Join-Path $PSScriptRoot 'publish-release.ps1') -Version '0.0.3'
+    & (Join-Path $PSScriptRoot 'publish-release.ps1') -Version '0.0.4'
 }
 
 if ($Run) {

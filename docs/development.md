@@ -2,13 +2,13 @@
 
 ## 环境与常用命令
 
-Windows 10/11 x64 + .NET 8 SDK。素材开发和校验使用 Python；可选的新台词生成另需独立的 GPT-SoVITS Python 环境。日常桌宠与预录提醒不需要 Python。
+Windows 10 1809 或更新版本，x64，.NET 8 SDK 和 Node.js 22（含 npm）。键鼠画面使用 WebView2。素材校验使用 Python，生成新台词另需独立的 GPT-SoVITS 环境。
 
 ```powershell
 dotnet build windows/YierPet.Windows/YierPet.Windows.csproj -c Release
 python -m pip install -r tools/requirements.txt
 python tools/validate_content.py
-.\windows\publish-release.ps1 -Version 0.0.3
+.\windows\publish-release.ps1 -Version 0.0.4
 ```
 
 `build-windows.ps1 -Run` 构建并运行；`-Publish` 调用完整 EXE 发布脚本。`install-windows.ps1` 为开发机安装框架依赖版本，需 .NET 8 Desktop Runtime，并创建桌面及开机启动快捷方式。
@@ -17,7 +17,9 @@ python tools/validate_content.py
 
 | 文件 | 职责 |
 | --- | --- |
-| `App.xaml.cs` | 单实例、启动及退出；发布验证入口 |
+| `App.xaml.cs` / `CompanionCenter.xaml(.cs)` | 单实例、托盘、两种陪伴的启停、设置与发布验证入口 |
+| `DeskWindow.cs` / `Core/DeskInput.cs` | 透明键鼠窗口、按需注册的原始输入和消息转发 |
+| `windows/DeskScene` | 上游画面、Windows 消息适配和嵌入式网页构建 |
 | `MainWindow.xaml(.cs)` | 单只角色、鼠标操作、逐帧显示与右键菜单 |
 | `PairWindow.cs` | 双人同框的完整原表情 |
 | `Core/DuoCoordinator.cs` | 独立活动、靠近入场、左右站位、追逐和同步播放 |
@@ -50,13 +52,24 @@ python tools/validate_content.py
 
 ## 完整 EXE 与发布验证
 
+修改 `windows/DeskScene/src` 后，构建目标会通过 `npm ci`、类型检查和 Vite 生成内嵌网页。不要手改 `dist`。仅键鼠陪伴启用时创建 WebView2，关闭即释放。暂停响应时注销键鼠输入。网页拒绝外部导航。
+
+需要检查实际窗口时，在项目根目录运行以下 PowerShell 命令。测试在新建的隔离目录记录结果与窗口截图。验证四种开关组合、旧设置、表情搜索、动画透明度、模拟键鼠、换班、点播及恢复。测试不改变登录启动设置。
+
+```powershell
+$out = Join-Path $PWD ('.tmp/modes-' + [guid]::NewGuid().ToString('N'))
+$p = Start-Process .\windows\artifacts\release-0.0.4\YierPet-Windows-v0.0.4-win-x64.exe -ArgumentList @('--verify-modes', ('"' + $out + '"')) -WindowStyle Hidden -Wait -PassThru
+Get-Content "$out/result.txt"
+if ($p.ExitCode -ne 0) { throw "Mode verification failed" }
+```
+
 `publish-release.ps1` 使用 .NET 的 self-contained / single-file 发布，将运行时及 Content 一并打包。启用 `IncludeAllContentForSelfExtract`，启动前解包后通过 `AppContext.BaseDirectory` 读取素材；机制见 [微软单文件部署文档](https://learn.microsoft.com/en-us/dotnet/core/deploying/single-file/overview)。
 
 脚本只将 EXE 复制到独立临时目录，调用 `--verify-release <报告路径>`。该入口不占用正常桌宠单实例、不读取用户上传目录，检查 522 项素材、225 条规则、所有首末帧、走路帧、默认菜单和隔离的用户数据保存/重载，并逐张核对导出原文件哈希、批量 ZIP 与旧上传兼容性。另校验 32 段角色提醒的原音和清晰化版本，共 64 个 WAV，以及语音教程、预设模板、按需启动脚本与默认开关。验证不会启动推理服务。临时测试文件退出后删除。
 
 输出：
 
-- `YierPet-Windows-v0.0.3-win-x64.exe`：供用户直接运行。
+- `YierPet-Windows-v0.0.4-win-x64.exe`：供用户直接运行。
 - `SHA256SUMS.txt`：下载文件哈希。
 - `verification.json`：发布包验证结果；不等同于所有桌面交互的自动化测试。
 
@@ -67,8 +80,8 @@ python tools/validate_content.py
 提交并推送 main 后，创建并推送版本标签：
 
 ```powershell
-git tag -a v0.0.3 -m "Release 0.0.3"
-git push github v0.0.3
+git tag -a v0.0.4 -m "Release 0.0.4"
+git push github v0.0.4
 ```
 
 新克隆通常只有 `origin`，请将命令中的 `github` 换成自己的远程名。`.github/workflows/release.yml` 在 Windows 上重新构建和验证，成功后通过仓库内置 `GITHUB_TOKEN` 创建 Release 并上传 EXE、哈希和报告。已有同名 Release 会停止，避免覆盖已发布文件。权限依据见 [GitHub GITHUB_TOKEN 文档](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token)。

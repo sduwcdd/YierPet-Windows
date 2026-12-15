@@ -6,7 +6,23 @@
 
 本仓库专注于 **Windows 桌面应用**，使用 .NET 8 / WPF 开发。
 
-## 下载并开始使用
+## v0.0.4 · 陪伴中心
+
+运行本地构建的 `YierPet-Windows-v0.0.4-win-x64.exe`，右键任意角色选择 **陪伴中心**，或单击 Windows 系统托盘里的熊熊图标。两项陪伴可同时开启，也可全部关闭，设置会自动保存。关闭陪伴中心后应用保留在托盘，右键托盘可退出。
+
+| 开关 | 默认值 | 开启后 |
+| --- | --- | --- |
+| 双人桌宠 | 开 | 一二和布布独立散步、联动和健康提醒。关闭会暂停活动和提醒，保留单只角色的显示偏好。 |
+| 键鼠陪伴 | 关 | 一位角色坐在键盘前跟随键鼠动作。独立设置值班角色、按键投影、布局、大小、置顶、不透明度与休息提醒。 |
+
+- 在键鼠角色身上右键换班或点播互动。拖动身体或键盘移动位置，按住头顶或左脸颊互动。开启鼠标穿透后，从托盘恢复点击或重置位置。
+- 在陪伴中心可选 87、98、104、108 键，反向键鼠、25%–150% 缩放和 10%–100% 不透明度。休息提醒默认关闭，开启后可选固定间隔，或在长待机摸鱼后重新计时。
+- 键鼠响应使用 Windows 原始输入事件，只把物理键位和鼠标动作交给内置画面，不拼接文本、不保存输入历史、不上传。按键投影默认关闭。共享屏幕或输入敏感信息前，可用托盘的 **暂停键鼠响应** 停止接收事件。
+- 键鼠陪伴需要 Microsoft Edge WebView2 运行时。画面随应用离线打包。未安装运行时仍可使用原双人桌宠。此版不内置独立更新器或管理员游戏模式。
+
+## 已发布的 v0.0.3 下载与使用
+
+以下旧版下载不包含陪伴中心和键鼠陪伴。
 
 **[下载 v0.0.3 完整 EXE（Windows x64）](https://github.com/sduwcdd/YierPet-Windows/releases/download/v0.0.3/YierPet-Windows-v0.0.3-win-x64.exe)** · [Release 页面](https://github.com/sduwcdd/YierPet-Windows/releases/tag/v0.0.3)
 
@@ -79,13 +95,13 @@
 
 | 文件 / 目录 | 内容 |
 | --- | --- |
-| `settings.json` | 显示、随机行为、提醒及停用清单 |
+| `settings.json` | 两项开关、键鼠位置与偏好、显示、随机行为、提醒及停用清单 |
 | `UserLibrary/` | 上传原文件、图集、说明、关联与菜单配置 |
 | `Voice/` | 语音配置、归档的角色权重与参考录音、生成的 WAV |
 
 - **备份 / 换电脑**：退出应用后复制整个数据目录，在新电脑对应位置恢复。可按 `Win + R`，输入 `%APPDATA%\YierPet-Windows` 打开它。
 - **更新**：右键退出旧版，再替换或运行新版 EXE；保留数据目录即可保留自定义内容。
-- **开机启动**：先把 EXE 放在固定位置，为它创建快捷方式；按 `Win + R` 输入 `shell:startup`，把快捷方式放进去。删除此快捷方式即可取消开机启动。
+- **登录启动**：新版可在陪伴中心勾选。移动或删除 EXE 前先取消勾选。旧安装脚本或手动放在 `shell:startup` 的快捷方式独立生效，请避免重复设置。
 - **卸载**：退出后删除 EXE 和你创建的快捷方式。需要一并清除上传与设置时，再删除上述数据目录。
 
 ## 常见问题
@@ -113,7 +129,7 @@ Get-FileHash .\YierPet-Windows-v0.0.3-win-x64.exe -Algorithm SHA256
 
 ## 从源码构建
 
-仅开发者需要安装 **.NET 8 SDK**。在 PowerShell 执行：
+开发环境使用 Windows 10 1809 或更新版本、.NET 8 SDK、Node.js 22 和 npm。首次构建会安装锁定的画面构建依赖。普通用户运行 EXE 无需 Node.js。
 
 ```powershell
 git clone https://github.com/sduwcdd/YierPet-Windows.git
@@ -121,16 +137,17 @@ cd YierPet-Windows
 .\windows\build-windows.ps1 -Run
 ```
 
-构建 `v0.0.3` 完整单文件 EXE（自动验证包含的素材）：
+构建 `v0.0.4` 完整单文件 EXE 并验证素材
 
 ```powershell
-.\windows\publish-release.ps1 -Version 0.0.3
+.\windows\publish-release.ps1 -Version 0.0.4
 ```
 
-输出在 `windows/artifacts/release-0.0.3/`。若要从源码安装到当前用户目录并创建桌面、开机启动快捷方式，可运行 `windows/install-windows.ps1`；普通用户直接使用 Release EXE 即可。
+输出在 `windows/artifacts/release-0.0.4/`。若要从源码安装到当前用户目录并创建桌面、开机启动快捷方式，可运行 `windows/install-windows.ps1`。
 
 ```text
 windows/YierPet.Windows/   WPF 应用、行为协调、表情库和编辑器
+windows/DeskScene/         键鼠画面及本地通信适配
 content/wechat/            内置原文件、运行图集、角色与互动清单
 content/voice/             预生成的角色提醒音频及校验清单
 tools/                    素材工具、只读校验和按需语音启动器
@@ -141,6 +158,8 @@ docs/                     使用说明、开发说明、版本说明
 详见 **[开发说明](docs/development.md)**、[素材来源与结构](content/wechat/README.md) 和 [逐项动作说明](docs/art-direction/sticker-semantics.md)。
 
 ## 来源与许可
+
+键鼠画面移植自 [RedIce007/YIERBUBU v0.2.0](https://github.com/RedIce007/YIERBUBU/tree/8ca986b5d97d80fb72f72bf9ea914e109c133826)。保留 [MIT 许可与署名](windows/DeskScene/LICENSE)，随 EXE 打包至 `Docs/YIERBUBU-LICENSE.txt`。Windows 窗口、托盘、全局输入与设置由本应用统一管理。
 
 项目基于 [xiaojieshi-bot/YierPet](https://github.com/xiaojieshi-bot/YierPet) 的桌宠实现进行 Windows 适配和扩展；一二、布布形象创作者沿用素材来源标注致谢黄小B。来源文章、图片 URL 与 SHA256 保留在素材清单中。
 

@@ -44,7 +44,7 @@ public sealed partial class StickerLibraryWindow : Window
         Closed += (_, _) => { _timer.Stop(); _searchDelay.Stop(); _clock.Stop(); _library.Changed -= LibraryChanged; };
         _ready = true;
         RefreshFilters(); SyncSettings(); UpdateResponsiveLayout(); Refresh();
-        _clock.Start(); _timer.Start();
+        StateChanged += (_, _) => SyncPreviewTimer();
         if (_library.UserContentError is { } error) FeedbackText.Text = error;
     }
 
@@ -65,19 +65,25 @@ public sealed partial class StickerLibraryWindow : Window
         _syncingFilter = false;
         SummaryText.Text = $"表情与互动  ·  {_library.Assets.Count} 张表情  ·  {_library.Rules.Interactions.Count(r => r.IsLinked)} 组搭配";
     }
-    private bool Matches(StickerAsset a, string query)
+    private StickerAsset[] FilteredAssets()
     {
-        if (!InFilter(a, _filterIndex)) return false;
-        if (_library.Assets.Any(item => item.Id.Equals(query, StringComparison.OrdinalIgnoreCase)))
-            return a.Id.Equals(query, StringComparison.OrdinalIgnoreCase);
-        var s = _library.SemanticFor(a.Id);
-        string text = $"{a.Id} {a.Name} {a.SourceLabel} {s?.ObservedAction} {s?.PartnerPossibility} {s?.Category} {s?.PositionNote}";
-        return query.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(word => text.Contains(word, StringComparison.OrdinalIgnoreCase));
+        string query = SearchBox.Text.Trim();
+        var filtered = _library.Assets.Where(a => InFilter(a, _filterIndex));
+        if (query.Length == 0) return filtered.ToArray();
+        var exact = _library.Assets.FirstOrDefault(a => a.Id.Equals(query, StringComparison.OrdinalIgnoreCase));
+        if (exact != null) return InFilter(exact, _filterIndex) ? [exact] : [];
+        var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return filtered.Where(a =>
+        {
+            var s = _library.SemanticFor(a.Id);
+            string text = $"{a.Id} {a.Name} {a.SourceLabel} {s?.ObservedAction} {s?.PartnerPossibility} {s?.Category} {s?.PositionNote}";
+            return words.All(word => text.Contains(word, StringComparison.OrdinalIgnoreCase));
+        }).ToArray();
     }
     private void Refresh()
     {
         if (!_ready) return;
-        var matches = _library.Assets.Where(a => Matches(a, SearchBox.Text.Trim())).ToArray();
+        var matches = FilteredAssets();
         int pages = Math.Max(1, (matches.Length + PageSize - 1) / PageSize);
         _page = Math.Clamp(_page, 0, pages - 1);
         var current = matches.Skip(_page * PageSize).Take(PageSize).ToArray();
@@ -133,7 +139,7 @@ public sealed partial class StickerLibraryWindow : Window
             button.Background = Brush(selected ? "#F5E6DA" : "#FFFDFA");
             button.BorderBrush = Brush(selected ? "#B77654" : "#F0E8DF");
         }
-        if (_selected is null) { SelectionPanel.Visibility = Visibility.Hidden; PreviewImage.Source = null; return; }
+        if (_selected is null) { SelectionPanel.Visibility = Visibility.Hidden; PreviewImage.Source = null; SyncPreviewTimer(); return; }
         SelectionPanel.Visibility = Visibility.Visible;
         var semantic = _library.SemanticFor(_selected.Id);
         SelectionTitle.Text = DisplayTitle(_selected);
@@ -153,8 +159,11 @@ public sealed partial class StickerLibraryWindow : Window
         LinkSelector.ItemsSource = links; LinkSelector.SelectedIndex = links.Length > 0 ? 0 : -1;
         LinkSelector.Visibility = links.Length > 0 ? Visibility.Visible : Visibility.Collapsed; UpdateLink();
         _paused = false; PausePreviewButton.Content = "暂停预览"; PausePreviewButton.IsEnabled = _selected.FrameCount > 1;
-        _lastFrame = -1; _clock.Restart(); UpdatePreview();
+        _lastFrame = -1; _clock.Restart(); UpdatePreview(); SyncPreviewTimer();
     }
+
+    private void SyncPreviewTimer() =>
+        _timer.IsEnabled = !_paused && _selected?.FrameCount > 1 && WindowState != WindowState.Minimized;
     private void UpdateLink()
     {
         var choice = LinkSelector.SelectedItem as LinkChoice;
@@ -210,11 +219,13 @@ public sealed partial class StickerLibraryWindow : Window
     private void PausePreviewClick(object sender, RoutedEventArgs e)
     {
         _paused = !_paused; if (_paused) _clock.Stop(); else _clock.Start();
+        SyncPreviewTimer();
         PausePreviewButton.Content = _paused ? "继续预览" : "暂停预览";
     }
     private void LinkSelectionChanged(object sender, SelectionChangedEventArgs e) { if (_ready) UpdateLink(); }
     private void PlayClick(object sender, RoutedEventArgs e)
     {
+        if (!_duo.Settings.DesktopEnabled) { FeedbackText.Text = "请先在陪伴中心开启双人桌宠。"; return; }
         if (_selected is null) return;
         var a = _selected;
         bool visible = a.Role == "yier" ? _duo.Settings.YierVisible : a.Role == "bubu" ? _duo.Settings.BubuVisible : _duo.BothEnabled;
@@ -242,7 +253,12 @@ public sealed partial class StickerLibraryWindow : Window
         string id = _selected.Id; bool enable = !_library.IsEnabled(_selected); _library.SetEnabled(_selected, enable);
         FeedbackText.Text = enable ? $"已恢复 {id}，相关联动也可重新使用。" : $"已停用 {id} 及依赖它的联动。可在“已停用”里恢复。";
     }
-    private void RecallClick(object sender, RoutedEventArgs e) { _duo.Recall(); FeedbackText.Text = "桌宠已回到屏幕右下角。"; }
+    private void RecallClick(object sender, RoutedEventArgs e)
+    {
+        if (!_duo.Settings.DesktopEnabled) { FeedbackText.Text = "请先在陪伴中心开启双人桌宠。"; return; }
+        _duo.Recall(); FeedbackText.Text = "桌宠已回到屏幕右下角。";
+    }
+    private void CenterClick(object sender, RoutedEventArgs e) => App.CurrentApp.OpenCenter();
     private void HideWindowClick(object sender, RoutedEventArgs e) => Close();
     private void LibraryChanged()
     {
@@ -267,7 +283,7 @@ public sealed partial class StickerLibraryWindow : Window
     private async void ExportArchiveClick(object sender, RoutedEventArgs e)
     {
         if (_exporting) return;
-        var assets = _library.Assets.Where(a => Matches(a, SearchBox.Text.Trim())).ToArray();
+        var assets = FilteredAssets();
         if (assets.Length == 0) return;
         var picker = new SaveFileDialog { Title = $"导出当前筛选的 {assets.Length} 张表情", FileName = "一二布布表情合集.zip",
             DefaultExt = ".zip", Filter = "表情合集 (*.zip)|*.zip", AddExtension = true, OverwritePrompt = true };
@@ -294,7 +310,7 @@ public sealed partial class StickerLibraryWindow : Window
             _filterIndex = 0; _page = 0; _selected = saved; SearchBox.Text = saved.Id; RefreshFilters(); Refresh();
         }
     }
-    private void WindowActivated(object? sender, EventArgs e) { if (_ready) { SyncSettings(); RefreshFilters(); Refresh(); } }
+    private void WindowActivated(object? sender, EventArgs e) { if (_ready) SyncSettings(); }
     private void WindowSizeChanged(object sender, SizeChangedEventArgs e) { if (_ready) UpdateResponsiveLayout(); }
     private void UpdateResponsiveLayout()
     {

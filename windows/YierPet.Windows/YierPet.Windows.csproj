@@ -1,19 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net8.0-windows10.0.17763.0</TargetFramework>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>YierPet.Windows</AssemblyName>
     <RootNamespace>YierPet.Windows</RootNamespace>
-    <Version>0.0.3</Version>
-    <AssemblyVersion>0.0.3.0</AssemblyVersion>
-    <FileVersion>0.0.3.0</FileVersion>
+    <Version>0.0.4</Version>
+    <AssemblyVersion>0.0.4.0</AssemblyVersion>
+    <FileVersion>0.0.4.0</FileVersion>
     <ApplicationIcon>Assets\app-icon.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
+    <Using Remove="System.Windows.Forms;System.Drawing" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4258.31" />
+    <SceneSource Include="..\DeskScene\src\*;..\DeskScene\index.html;..\DeskScene\build.mjs;..\DeskScene\package*.json;..\DeskScene\tsconfig.json" />
+    <EmbeddedResource Include="..\DeskScene\dist\scene.html" LogicalName="DeskScene.html" />
+    <Content Include="..\DeskScene\LICENSE" Link="Docs\YIERBUBU-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <Resource Include="Assets\app-icon.png" />
     <Content Include="..\..\tools\voice_runtime.py">
       <Link>Tools\voice_runtime.py</Link>
@@ -33,4 +39,8 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
+  <Target Name="BuildDeskScene" BeforeTargets="PrepareForBuild" Inputs="@(SceneSource)" Outputs="..\DeskScene\dist\scene.html">
+    <Exec WorkingDirectory="..\DeskScene" Command="npm ci --ignore-scripts --no-audit --no-fund" />
+    <Exec WorkingDirectory="..\DeskScene" Command="npm run build" />
+  </Target>
 </Project>

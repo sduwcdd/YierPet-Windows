@@ -17,6 +17,10 @@ internal static class ReleaseVerifier
             var settings = new AppSettings { RandomBehaviourEnabled = false, AutomaticInteractionsEnabled = false };
             var library = new StickerLibrary(settings, userRoot: temporary);
             void Check(bool condition, string message) { if (!condition) throw new InvalidDataException(message); }
+            Check(DeskWindow.ReadScene().Contains("pet-input-enabled"), "Embedded desk scene missing.");
+            Check(File.Exists(Path.Combine(AppContext.BaseDirectory, "Docs", "YIERBUBU-LICENSE.txt")), "Desk scene license missing.");
+            Check(DeskInput.KeyCode(0x1E, 0, 65) == "KeyA" && DeskInput.KeyCode(0x1C, 2, 13) == "NumpadEnter"
+                && DeskInput.KeyCode(0x48, 2, 38) == "ArrowUp" && DeskInput.KeyCode(0x48, 0, 104) == "Numpad8", "Key mapping mismatch.");
             // Verify spoken reminders are complete and match the exact displayed scripts in a standalone build.
             string voiceRoot = Path.Combine(AppContext.BaseDirectory, "Content", "voice", "reminders");
             using (var voiceManifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(voiceRoot, "manifest.json"))))
@@ -108,7 +112,7 @@ internal static class ReleaseVerifier
                 success = true, version = typeof(ReleaseVerifier).Assembly.GetName().Version?.ToString(3), assets = untouched.Assets.Count,
                 interactions = library.Rules.Interactions.Count, sampledFrames = untouched.Assets.Count * 2,
                 exportedOriginals = untouched.Assets.Count, batchExport = true, userUploadExport = true,
-                userDataIsolated = true,
+                userDataIsolated = true, deskSceneEmbedded = true, physicalKeyMapping = true, deskLicenseIncluded = true,
                 reminderVoiceClips = ReminderService.Scripts.Count() * 2,
                 reminderVoiceFiles = ReminderService.Scripts.Count() * 4,
                 voiceGuideIncluded = true,
