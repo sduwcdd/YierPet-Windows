@@ -8,7 +8,7 @@ Windows 10 1809 或更新版本，x64，.NET 8 SDK 和 Node.js 22（含 npm）�
 dotnet build windows/YierPet.Windows/YierPet.Windows.csproj -c Release
 python -m pip install -r tools/requirements.txt
 python tools/validate_content.py
-.\windows\publish-release.ps1 -Version 0.0.4
+.\windows\publish-release.ps1 -Version 0.0.5
 ```
 
 `build-windows.ps1 -Run` 构建并运行；`-Publish` 调用完整 EXE 发布脚本。`install-windows.ps1` 为开发机安装框架依赖版本，需 .NET 8 Desktop Runtime，并创建桌面及开机启动快捷方式。
@@ -58,7 +58,7 @@ python tools/validate_content.py
 
 ```powershell
 $out = Join-Path $PWD ('.tmp/modes-' + [guid]::NewGuid().ToString('N'))
-$p = Start-Process .\windows\artifacts\release-0.0.4\YierPet-Windows-v0.0.4-win-x64.exe -ArgumentList @('--verify-modes', ('"' + $out + '"')) -WindowStyle Hidden -Wait -PassThru
+$p = Start-Process .\windows\artifacts\release-0.0.5\YierPet-Windows-v0.0.5-win-x64.exe -ArgumentList @('--verify-modes', ('"' + $out + '"')) -WindowStyle Hidden -Wait -PassThru
 Get-Content "$out/result.txt"
 if ($p.ExitCode -ne 0) { throw "Mode verification failed" }
 ```
@@ -69,19 +69,19 @@ if ($p.ExitCode -ne 0) { throw "Mode verification failed" }
 
 输出：
 
-- `YierPet-Windows-v0.0.4-win-x64.exe`：供用户直接运行。
+- `YierPet-Windows-v0.0.5-win-x64.exe`：供用户直接运行。
 - `SHA256SUMS.txt`：下载文件哈希。
 - `verification.json`：发布包验证结果；不等同于所有桌面交互的自动化测试。
 
-修改协调器或界面后，仍需测试拖拽、单人独立活动、左右入场、追逐、上传预览、多个候选及停用恢复。
+连接扩展屏时，`--verify-modes` 还会在实际窗口中检查分屏隔离、当前屏召回、跟随、行走、抛掷落地、接住、追逐、同框和重新开启。单屏机器会记录跳过。手动拖拽、上传预览、多个候选及停用恢复仍需另测。
 
 ## GitHub Release
 
 提交并推送 main 后，创建并推送版本标签：
 
 ```powershell
-git tag -a v0.0.4 -m "Release 0.0.4"
-git push github v0.0.4
+git tag -a v0.0.5 -m "Release 0.0.5"
+git push github v0.0.5
 ```
 
 新克隆通常只有 `origin`，请将命令中的 `github` 换成自己的远程名。`.github/workflows/release.yml` 在 Windows 上重新构建和验证，成功后通过仓库内置 `GITHUB_TOKEN` 创建 Release 并上传 EXE、哈希和报告。已有同名 Release 会停止，避免覆盖已发布文件。权限依据见 [GitHub GITHUB_TOKEN 文档](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token)。

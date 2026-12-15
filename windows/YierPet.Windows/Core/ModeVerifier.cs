@@ -1,8 +1,10 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Web.WebView2.Wpf;
+using Screen = System.Windows.Forms.Screen;
 
 namespace YierPet.Windows.Core;
 
@@ -41,6 +43,9 @@ internal static class ModeVerifier
             s.RandomBehaviourEnabled = s.AutomaticInteractionsEnabled = false;
             app.SetModes(true, false);
             Check(app.Duo.Yier.IsVisible && app.Duo.Bubu.IsVisible && app.Desk == null, "desktop only");
+            var secondary = Screen.AllScreens.FirstOrDefault(screen => !screen.Primary);
+            if (secondary != null) await VerifySecondary(app, secondary, Check);
+            else File.AppendAllText(report, "SKIP no secondary display" + Environment.NewLine);
             app.OpenCenter();
             await Task.Delay(300);
             var center = app.Windows.OfType<CompanionCenter>().Single();
@@ -126,5 +131,65 @@ internal static class ModeVerifier
             File.AppendAllText(report, ex.ToString());
             return 1;
         }
+    }
+
+    private static async Task VerifySecondary(App app, Screen screen, Action<bool, string> check)
+    {
+        var duo = app.Duo;
+        var yier = duo.Yier;
+        var bubu = duo.Bubu;
+        var area = screen.WorkingArea;
+        var dpi = VisualTreeHelper.GetDpi(yier);
+        bool OnScreen(Window window) => window.IsVisible &&
+            Screen.FromHandle(new WindowInteropHelper(window).Handle).Equals(screen);
+        bool BothOnScreen() => OnScreen(yier) && OnScreen(bubu);
+        yier.Left = (area.Left + area.Width / 2.0) / dpi.DpiScaleX - yier.Width / 2;
+        yier.Top = (area.Top + area.Height / 2.0) / dpi.DpiScaleY - yier.Height / 2;
+        await Task.Delay(100);
+        check(OnScreen(yier) && !OnScreen(bubu), $"split displays {screen.DeviceName} {area}");
+        duo.Settings.BubuFollowsYier = true;
+        double previous = bubu.Left;
+        duo.Advance(0.2);
+        check(bubu.Left == previous && !duo.RequestPair(PairAction.Hug), "no cross-display drift");
+        duo.Recall(yier);
+        check(BothOnScreen(), "recall onto secondary");
+        previous = bubu.Left;
+        duo.Advance(0.2);
+        check(BothOnScreen() && bubu.Left > previous, "follow on secondary");
+        duo.Settings.BubuFollowsYier = false;
+        previous = yier.Left;
+        yier.StartWalking(-1);
+        await Task.Delay(240);
+        check(BothOnScreen() && yier.Left < previous, "walk on secondary");
+        yier.ResumeIndependent();
+        yier.StartThrow(new Vector(900, 500));
+        for (int i = 0; i < 50 && yier.IsUserBusy; i++) await Task.Delay(50);
+        var feet = yier.PointToScreen(new Point(yier.Width / 2, yier.Height));
+        check(BothOnScreen() && !yier.IsUserBusy && Math.Abs(feet.Y - area.Bottom) <= 2,
+            $"throw lands above secondary taskbar at {feet.Y}");
+        yier.Left = bubu.Left;
+        yier.Top = bubu.Top - 30;
+        yier.StartThrow(new Vector(0, 600));
+        for (int i = 0; i < 20 && !duo.Pair.IsVisible; i++) await Task.Delay(50);
+        check(OnScreen(duo.Pair), "catch on secondary");
+        duo.CancelInteraction();
+        duo.Recall(yier);
+        var chase = duo.Library.AvailableInteractions.First(rule => rule.Mode == "chase");
+        check(duo.RequestManualInteraction(chase), "start chase on secondary");
+        for (int i = 0; i < 100 && duo.Phase == InteractionPhase.Approaching; i++) duo.Advance(0.05);
+        previous = yier.Left;
+        duo.Advance(0.1);
+        check(duo.Phase == InteractionPhase.Linked && yier.Left != previous && BothOnScreen(), "chase on secondary");
+        duo.CancelInteraction();
+        check(duo.RequestPair(PairAction.Hug), "start shared animation on secondary");
+        for (int i = 0; i < 100 && !duo.Pair.IsVisible; i++) duo.Advance(0.05);
+        check(OnScreen(duo.Pair), "shared window on secondary");
+        duo.CancelInteraction();
+        check(BothOnScreen(), "return from shared animation on secondary");
+        app.SetModes(false, false);
+        app.SetModes(true, false);
+        check(BothOnScreen(), "restore on secondary");
+        duo.Recall();
+        check(!OnScreen(yier) && !OnScreen(bubu), "explicit primary recall");
     }
 }

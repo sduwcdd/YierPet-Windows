@@ -233,6 +233,7 @@ public sealed partial class StickerLibraryWindow : Window
         if (!visible || busy) { FeedbackText.Text = "先显示对应角色，等拖动或菜单结束后再播放。"; return; }
         if (a.Role is "pair" or "scene")
         {
+            if (!_duo.CanInteract) { FeedbackText.Text = "请先把一二和布布放在同一块屏幕上。"; return; }
             var rule = _library.AvailableInteractions.FirstOrDefault(r => r.Mode is "composite" or "scene" && r.AssetIds.Contains(a.Id));
             FeedbackText.Text = rule is not null && _duo.RequestManualInteraction(rule)
                 ? $"正在靠近，准备播放 {a.Id} · {DisplayTitle(a)}。"
@@ -245,7 +246,7 @@ public sealed partial class StickerLibraryWindow : Window
     {
         if (LinkSelector.SelectedItem is not LinkChoice choice) return;
         FeedbackText.Text = _duo.RequestManualInteraction(choice.Rule) ? $"正在按站位要求靠近，到位后一起「{choice.Rule.Name}」。"
-            : "这组暂时无法播放：请确认双方可见、素材已启用，并等当前动作结束。";
+            : "请确认两位角色在同一屏幕可见、素材已启用，并等当前动作结束。";
     }
     private void ToggleClick(object sender, RoutedEventArgs e)
     {
@@ -256,7 +257,7 @@ public sealed partial class StickerLibraryWindow : Window
     private void RecallClick(object sender, RoutedEventArgs e)
     {
         if (!_duo.Settings.DesktopEnabled) { FeedbackText.Text = "请先在陪伴中心开启双人桌宠。"; return; }
-        _duo.Recall(); FeedbackText.Text = "桌宠已回到屏幕右下角。";
+        _duo.Recall(); FeedbackText.Text = "桌宠已回到主屏幕右下角。";
     }
     private void CenterClick(object sender, RoutedEventArgs e) => App.CurrentApp.OpenCenter();
     private void HideWindowClick(object sender, RoutedEventArgs e) => Close();

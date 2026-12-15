@@ -56,7 +56,7 @@
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Content="＋ 上传表情" Click="UploadClick" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0"/>
-                <Button Content="召回桌宠" Click="RecallClick" ToolTip="让一二和布布回到屏幕右下角" Margin="0,0,8,0"/>
+                <Button Content="召回到主屏" Click="RecallClick" ToolTip="让一二和布布回到主屏幕右下角" Margin="0,0,8,0"/>
                 <Button Content="收起窗口" Click="HideWindowClick" Background="#FFFDFA" ToolTip="只关闭这个窗口，桌宠继续陪伴"/>
             </StackPanel>
         </Grid>

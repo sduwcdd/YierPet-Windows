@@ -151,7 +151,7 @@
                         <WrapPanel Margin="0,14,0,0">
                             <Button Content="表情与互动" Background="#FFFDFC" Click="LibraryClick" Margin="0,0,8,0"/>
                             <Button Content="语音工坊" Background="#FFFDFC" Click="VoiceClick" Margin="0,0,8,0"/>
-                            <Button Name="Recall" Content="召回桌宠" Background="Transparent" Click="RecallClick"/>
+                            <Button Name="Recall" Content="召回到主屏" Background="Transparent" Click="RecallClick"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>

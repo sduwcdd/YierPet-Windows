@@ -30,6 +30,7 @@ public sealed class DuoCoordinator : IDisposable
     public InteractionPhase Phase { get; private set; }
     public bool IsInteracting => Phase != InteractionPhase.Independent;
     public bool BothEnabled => Settings.DesktopEnabled && Settings.YierVisible && Settings.BubuVisible;
+    internal bool CanInteract => BothEnabled && Yier.CurrentScreen.Equals(Bubu.CurrentScreen);
 
     public DuoCoordinator(AppSettings settings, string? contentRoot = null, string? userRoot = null)
     {
@@ -59,7 +60,12 @@ public sealed class DuoCoordinator : IDisposable
     public void Start()
     {
         if (!Settings.DesktopEnabled || _timer.IsEnabled) return;
-        Recall();
+        if (double.IsNaN(Yier.Left)) Recall();
+        else
+        {
+            Yier.ResumeIndependent(); Bubu.ResumeIndependent();
+            ApplyVisibility();
+        }
         _clock.Restart();
         _lastTick = 0;
         _timer.Start();
@@ -146,20 +152,21 @@ public sealed class DuoCoordinator : IDisposable
             return;
         }
 
-        if (Settings.BubuFollowsYier && BothEnabled && !Bubu.IsUserBusy && !Yier.IsUserBusy
+        if (Settings.BubuFollowsYier && CanInteract && !Bubu.IsUserBusy && !Yier.IsUserBusy
             && !Bubu.IsPlayingGesture)
         {
-            var area = SystemParameters.WorkArea;
+            var area = Yier.WorkArea;
             double x = Yier.Left + 170;
             if (x + Bubu.Width > area.Right) x = Yier.Left - 170;
-            var target = new Point(Math.Clamp(x, area.Left, Math.Max(area.Left, area.Right - Bubu.Width)), Yier.Top);
+            var target = new Point(Math.Clamp(x, area.Left, Math.Max(area.Left, area.Right - Bubu.Width)),
+                Math.Clamp(Yier.Top, area.Top, Math.Max(area.Top, area.Bottom - Bubu.Height)));
             Bubu.MoveFollowing(target, seconds);
         }
         _autoSeconds -= seconds;
         if (_autoSeconds <= 0)
         {
             _autoSeconds = Random.Shared.Next(35, 66);
-            if (Settings.AutomaticInteractionsEnabled && BothEnabled && _cooldown == 0
+            if (Settings.AutomaticInteractionsEnabled && CanInteract && _cooldown == 0
                 && !Yier.IsUserBusy && !Bubu.IsUserBusy && !Yier.IsPlayingGesture && !Bubu.IsPlayingGesture)
             {
                 var rules = Library.AvailableInteractions.Where(r => r.Automatic).ToArray();
@@ -181,7 +188,7 @@ public sealed class DuoCoordinator : IDisposable
 
     public bool RequestManualInteraction(StickerInteraction rule)
     {
-        if (!BothEnabled || Yier.IsUserBusy || Bubu.IsUserBusy || !Library.IsAvailable(rule)) return false;
+        if (!CanInteract || Yier.IsUserBusy || Bubu.IsUserBusy || !Library.IsAvailable(rule)) return false;
         CancelInteraction();
         Yier.ResumeIndependent(); Bubu.ResumeIndependent();
         return RequestInteraction(rule);
@@ -198,11 +205,11 @@ public sealed class DuoCoordinator : IDisposable
 
     private bool BeginInteraction(PairAction action, StickerInteraction? rule)
     {
-        if (_disposed || !BothEnabled || Yier.IsUserBusy || Bubu.IsUserBusy) return false;
+        if (_disposed || !CanInteract || Yier.IsUserBusy || Bubu.IsUserBusy) return false;
         if (rule?.IsLinked == true && (IsInteracting || Yier.IsPlayingGesture || Bubu.IsPlayingGesture)) return false;
         CancelInteraction();
         _interaction = rule;
-        var area = SystemParameters.WorkArea;
+        var area = Yier.WorkArea;
         double separation = rule?.IsLinked == true ? 100 : action == PairAction.Greet ? 90 : 65;
         double halfWidth = Math.Max(Pair.Width / 2, separation + Yier.Width / 2);
         double center = Math.Clamp((Yier.Left + Bubu.Left + Yier.Width) / 2,
@@ -249,7 +256,7 @@ public sealed class DuoCoordinator : IDisposable
 
     public bool TryCatchThrownYier(MainWindow thrown, Point previousCenter, Point nextCenter)
     {
-        if (_disposed || thrown != Yier || !Yier.CanBeCaught || !BothEnabled || IsInteracting
+        if (_disposed || thrown != Yier || !Yier.CanBeCaught || !CanInteract || IsInteracting
             || !Yier.IsVisible || !Bubu.IsVisible || Bubu.IsUserBusy) return false;
         var rule = Library.AvailableInteractions.FirstOrDefault(r => r.Id == "pair-0401"
             && r.Mode == "composite" && r.AssetIds.SequenceEqual(new[] { "wx-0401" }));
@@ -267,7 +274,7 @@ public sealed class DuoCoordinator : IDisposable
         Phase = InteractionPhase.Together;
         var catchAsset = Library.Find("wx-0401")!;
         _togetherDuration = Math.Max(2, Math.Ceiling(3 / catchAsset.DurationSeconds)) * catchAsset.DurationSeconds;
-        var area = SystemParameters.WorkArea;
+        var area = Bubu.WorkArea;
         Pair.Left = Math.Clamp(Bubu.Left + Bubu.Width / 2 - Pair.Width / 2,
             area.Left, Math.Max(area.Left, area.Right - Pair.Width));
         Pair.Top = Math.Clamp(Bubu.Top, area.Top, Math.Max(area.Top, area.Bottom - Pair.Height));
@@ -300,7 +307,7 @@ public sealed class DuoCoordinator : IDisposable
     {
         if (_interaction is null || _phaseSeconds >= _linkedDuration) { CancelInteraction(); return; }
         if (_interaction.Mode != "chase") return;
-        var area = SystemParameters.WorkArea;
+        var area = Yier.WorkArea;
         double delta = _chaseDirection * 95 * seconds;
         double left = Math.Min(Yier.Left, Bubu.Left), right = Math.Max(Yier.Left + Yier.Width, Bubu.Left + Bubu.Width);
         // End at the edge without teleporting or letting the chaser overtake.
@@ -416,12 +423,12 @@ public sealed class DuoCoordinator : IDisposable
         if (Settings.DesktopEnabled && Settings.BubuVisible) Bubu.Show(); else Bubu.Suspend();
     }
 
-    public void Recall()
+    public void Recall(MainWindow? anchor = null)
     {
         if (!Settings.DesktopEnabled) return;
         CancelInteraction();
         Yier.ResumeIndependent(); Bubu.ResumeIndependent();
-        var area = SystemParameters.WorkArea;
+        var area = anchor?.WorkArea ?? SystemParameters.WorkArea;
         Bubu.Left = Math.Max(area.Left, area.Right - 390);
         Yier.Left = Math.Max(area.Left, area.Right - 210);
         Yier.Top = Bubu.Top = Math.Max(area.Top, area.Bottom - Yier.Height - 20);

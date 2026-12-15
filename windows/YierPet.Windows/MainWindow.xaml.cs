@@ -2,9 +2,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using YierPet.Windows.Core;
+using Screen = System.Windows.Forms.Screen;
 
 namespace YierPet.Windows;
 
@@ -39,6 +41,20 @@ public partial class MainWindow : Window
     public bool IsPlayingGesture => _remainingLoops > 0;
     public bool IsCoordinated => _coordinated;
     public bool CanBeCaught => _throwTimer.IsEnabled && _throwVelocity.Y > 0 && _maxImpact == 0;
+
+    internal Screen CurrentScreen => Screen.FromHandle(new WindowInteropHelper(this).Handle);
+
+    internal Rect WorkArea
+    {
+        get
+        {
+            // Screen uses desktop pixels, including negative origins. WPF positions use logical units.
+            var bounds = CurrentScreen.WorkingArea;
+            var dpi = VisualTreeHelper.GetDpi(this);
+            return new Rect(bounds.Left / dpi.DpiScaleX, bounds.Top / dpi.DpiScaleY,
+                bounds.Width / dpi.DpiScaleX, bounds.Height / dpi.DpiScaleY);
+        }
+    }
 
     private PetState _state = PetState.Idle;
     private int _frameIndex;
@@ -186,7 +202,7 @@ public partial class MainWindow : Window
         else StartWalking(Random.Shared.Next(2) == 0 ? -1 : 1);
     }
 
-    private void StartWalking(double direction)
+    internal void StartWalking(double direction)
     {
         _walkDirection = Math.Sign(direction) == 0 ? 1 : Math.Sign(direction);
         SetState(_walkDirection > 0 ? PetState.RunningRight : PetState.RunningLeft);
@@ -197,7 +213,7 @@ public partial class MainWindow : Window
 
     private void AdvanceWalk()
     {
-        var area = SystemParameters.WorkArea;
+        var area = WorkArea;
         var next = Left + _walkDirection * 2;
         if (next <= area.Left || next + Width >= area.Right)
         {
@@ -287,7 +303,7 @@ public partial class MainWindow : Window
             : deviceVector;
     }
 
-    private void StartThrow(Vector velocity)
+    internal void StartThrow(Vector velocity)
     {
         StopWalking();
         _throwVelocity = velocity;
@@ -299,7 +315,7 @@ public partial class MainWindow : Window
     private void AdvanceThrow()
     {
         const double dt = 1d / 60d;
-        var area = SystemParameters.WorkArea;
+        var area = WorkArea;
         var previous = new Point(Left + Width / 2, Top + Height / 2);
         _throwVelocity.Y += Gravity * dt;
         Left += _throwVelocity.X * dt;
@@ -387,7 +403,7 @@ public partial class MainWindow : Window
         var voice = new MenuItem { Header = "语音工坊 · 生成 / 下载" };
         voice.Click += (_, _) => _coordinator.OpenVoice(Character);
         menu.Items.Add(voice);
-        var sourceInteractions = new MenuItem { Header = "原表情关联互动", IsEnabled = _coordinator.BothEnabled };
+        var sourceInteractions = new MenuItem { Header = "原表情关联互动", IsEnabled = _coordinator.CanInteract };
         foreach (var rule in _coordinator.Library.MenuInteractions(false))
         {
             var link = new MenuItem { Header = rule.Name };
@@ -395,7 +411,7 @@ public partial class MainWindow : Window
             sourceInteractions.Items.Add(link);
         }
         menu.Items.Add(sourceInteractions);
-        var together = new MenuItem { Header = "和对方互动", IsEnabled = _coordinator.BothEnabled };
+        var together = new MenuItem { Header = "和对方互动", IsEnabled = _coordinator.CanInteract };
         foreach (var rule in _coordinator.Library.MenuInteractions(true))
         {
             var item = new MenuItem { Header = rule.Name };
@@ -422,8 +438,8 @@ public partial class MainWindow : Window
             };
             menu.Items.Add(show);
         }
-        var recall = new MenuItem { Header = "回到屏幕右下角" };
-        recall.Click += (_, _) => _coordinator.Recall();
+        var recall = new MenuItem { Header = "召回到当前屏幕右下角" };
+        recall.Click += (_, _) => _coordinator.Recall(this);
         menu.Items.Add(recall);
         menu.Items.Add(new Separator());
         var actions = new MenuItem { Header = "切换动作" };
