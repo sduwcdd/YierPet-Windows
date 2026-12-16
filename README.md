@@ -4,14 +4,14 @@
 
 让一二和布布在桌面上独立活动、走路、播放表情，也能按关联规则靠近、交换站位、一起互动。你可以上传自己的 GIF / PNG，填写动作说明，自由配置搭配和右键菜单。
 
-## 下载 v0.0.7
+## 下载
 
 | 系统 | 下载 | 使用方法 |
 | --- | --- | --- |
 | Windows 10 1809 及以上，x64 | [Windows 完整版 EXE](https://github.com/sduwcdd/YierPet-Windows/releases/download/v0.0.7/YierPet-Windows-v0.0.7-win-x64.exe) | 先退出旧版，再双击运行。键鼠陪伴需要 WebView2。 |
-| macOS 13 及以上，Apple 芯片和 Intel | [Mac 通用预览版 ZIP](https://github.com/sduwcdd/YierPet-Windows/releases/download/v0.0.7/YierPet-v0.0.7-macOS-native-universal.zip) | 解压后将 `YierPet.app` 拖到“应用程序”。打开后，点击菜单栏的“一二 ♡ 布布”。 |
+| macOS 13 及以上，Apple 芯片和 Intel | [Mac 版 v0.0.8 通用 ZIP](https://github.com/sduwcdd/YierPet-Windows/releases/download/macos-v0.0.8/YierPet-v0.0.8-macOS-native-universal.zip) | 解压后将 `YierPet.app` 拖到“应用程序”。打开后，点击菜单栏的“一二 ♡ 布布”。 |
 
-两个版本均可单独开启双人桌宠和键鼠陪伴。Mac 版采用临时签名，未经 Apple 公证，系统可能拦截首次打开。个人表情上传与编辑、语音、抛接及开机启动目前仅限 Windows。详见 [Mac 使用说明](macos/README.md) 和 [发布说明与校验文件](https://github.com/sduwcdd/YierPet-Windows/releases/tag/v0.0.7)。
+两个版本均可单独开启双人桌宠和键鼠陪伴。Mac 版采用临时签名，未经 Apple 公证，系统可能拦截首次打开。Mac 版已支持抛接、个人表情、健康提醒、陪伴中心及登录启动，不含语音功能。详见 [Mac 使用说明](macos/README.md) 和 [Mac 发布说明与校验文件](https://github.com/sduwcdd/YierPet-Windows/releases/tag/macos-v0.0.8)。
 
 ## 新增 11 张动图和 10 组互动
 

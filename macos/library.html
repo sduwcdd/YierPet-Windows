@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; img-src 'self' file: sticker:; base-uri 'none'; form-action 'none'">
 <title>表情与互动</title>
 <style>
 *{box-sizing:border-box}
@@ -13,16 +13,38 @@ nav{display:flex;gap:4px;flex-wrap:wrap}
 button:hover{background:#efe8dd}
 button[aria-pressed=true]{background:#466c61;color:#fff}
 main{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:13px;padding:20px 26px}
-main button{padding:12px;background:#fff;border:1px solid #ede6db;border-radius:16px;min-width:0;text-align:left}
-main button:hover{background:#fffdfa;border-color:#92b0a3}
+main article{padding:12px;background:#fff;border:1px solid #ede6db;border-radius:16px;min-width:0;text-align:left}
+main article:hover{background:#fffdfa;border-color:#92b0a3}
 strong,small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 small,output{color:#786d61;font-size:12px;margin-top:5px}
 figure{margin:0 0 10px;height:110px;display:flex;justify-content:center;align-items:center;background:#f6efe6;border-radius:10px}
 img{height:100%;min-width:0;object-fit:contain;flex:1}
 p{color:#866d58;font-size:13px;margin:5px 0 16px}
 output[data-state=bad]{color:#aa4027}
+[hidden]{display:none!important}h2{font-size:17px;margin:0 0 14px}
+header{padding:18px 26px 12px}nav{margin-top:10px}
+button.accent,button[type=submit]{background:#356759;color:white}
+button:disabled{opacity:.45;cursor:default}
+#center{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px;padding:24px}
+section,dialog{background:#fff;border:1px solid #e4dbd0;padding:22px;border-radius:18px;color:inherit}
+label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0}
+input,select{min-width:0;accent-color:#356759;font:inherit}select{max-width:65%;padding:6px}
+input[type=checkbox]{width:17px;height:17px}
+input[type=text]{flex:1}input[type=number]{width:96px}
+dialog{width:540px;max-height:90vh;overflow:auto}dialog::backdrop{background:#362a2244}
+article button{font-size:13px;padding:7px 8px}article .row{gap:0;margin-top:8px}
+figure{cursor:pointer}#preview{height:94px;display:flex;justify-content:center}
+#preview img{max-width:45%}#result{font-size:13px;min-height:20px}
+#related button{display:block;text-align:left}form .row{margin-top:15px}
+#query{width:240px}#batch{border:1px solid #ddd2c7}#message{color:#a33530}
 </style></head>
-<body><header><div class="row"><h1>表情与互动</h1><input id="query" type="search" placeholder="搜索动作、编号或 Tenor" aria-label="搜索表情"></div>
-<p>点选卡片在桌面播放。双人互动需要一二和布布在同一块屏幕上。</p>
-<div class="row"><nav></nav><output role="status"></output></div></header>
-<main></main><script src="data.js"></script><script src="library.js"></script></body></html>
+<body><header>
+<div class="row"><h1>陪伴中心</h1><button id="switch" class="accent">表情与互动</button></div>
+<div id="tools"><nav></nav><div class="row" style="margin-top:12px"><input id="query" type="search" placeholder="搜索编号、名称、动作或回应"><button id="batch">导出筛选</button><button id="add" class="accent">＋ 上传表情</button></div></div>
+<output id="result" role="status"></output></header>
+<div id="center"></div><main></main>
+<dialog><form><div class="row"><h2></h2><button type="button" id="close">关闭</button></div>
+<div id="preview"></div><div id="fields"></div><div id="message" role="alert"></div>
+<div class="row"><button type="button" id="download">下载原文件</button><button type="submit">保存资料</button></div>
+<div id="related"></div></form></dialog>
+<script src="library.js"></script></body></html>

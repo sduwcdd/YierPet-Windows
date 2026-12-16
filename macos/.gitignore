@@ -1,3 +1,4 @@
 Prepare/bin/
 Prepare/obj/
 *.app/
+build/
