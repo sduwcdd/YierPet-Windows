@@ -44,13 +44,35 @@ internal static class ReleaseVerifier
             Check(File.Exists(Path.Combine(AppContext.BaseDirectory, "Docs", "voice-preset.example.json")), "Voice preset template missing.");
             Check(File.Exists(Path.Combine(AppContext.BaseDirectory, "Tools", "voice_runtime.py")), "On-demand voice launcher missing.");
             Check(new VoiceSettings().LoadOnDemand, "Voice models must load on demand by default.");
-            Check(library.Assets.Count >= 522, "Built-in base assets are missing.");
-            Check(library.Rules.Interactions.Count >= 225, "Built-in base interactions are missing.");
+            Check(library.Assets.Count >= 533, "Built-in base assets are missing.");
+            Check(library.Rules.Interactions.Count >= 235, "Built-in base interactions are missing.");
             foreach (var character in Enum.GetValues<PetCharacter>())
                 Check(library.Baseline(character).PixelWidth > 0, "Missing baseline.");
+            int transparentStickers = 0, transparentFrames = 0;
             foreach (var asset in library.Assets)
             {
                 Check(library.Poster(asset).PixelWidth > 0, "Missing poster: " + asset.Id);
+                if (StickerBackdrop.AppliesTo(asset.Id))
+                {
+                    transparentStickers++;
+                    var pixels = new int[asset.Width * asset.Height];
+                    for (int index = 0; index < asset.FrameCount; index++)
+                    {
+                        var frame = library.Frame(asset, index);
+                        frame.CopyPixels(pixels, asset.Width * 4, 0);
+                        int opaque = pixels.Count(pixel => pixel < 0);
+                        Check(opaque > pixels.Length / 100 && opaque < pixels.Length * .99,
+                            $"Missing subject or transparent margin: {asset.Id} frame {index}");
+                        // White fur touches the bottom edge of this white canvas.
+                        if (asset.Id == "wx-0243" && index == 0)
+                            Check(pixels[0] == 0 && pixels[(asset.Height * 96 / 100) * asset.Width + asset.Width * 7 / 10] == -1,
+                                "White background or fur was not preserved correctly.");
+                        if (asset.Id == "tn-0011")
+                            Check(opaque > pixels.Length * .28 && pixels[^1] == 0,
+                                $"Missing white fur or visible bottom border in heart frame {index}");
+                        transparentFrames++;
+                    }
+                }
                 Check(library.Frame(asset, 0).PixelWidth == asset.Width, "Invalid first frame: " + asset.Id);
                 Check(library.Frame(asset, asset.FrameCount - 1).PixelHeight == asset.Height, "Invalid last frame: " + asset.Id);
                 string exported = Path.Combine(temporary, library.ExportFileName(asset));
@@ -58,6 +80,7 @@ internal static class ReleaseVerifier
                 using var file = File.OpenRead(exported);
                 Check(Convert.ToHexString(SHA256.HashData(file)).Equals(asset.OriginalSha256, StringComparison.OrdinalIgnoreCase), "Export hash mismatch: " + asset.Id);
             }
+            Check(transparentStickers >= 47 && transparentFrames >= 748, "Missing background rules.");
             Check(library.MenuActions(PetCharacter.Yier).Count() == 5 && library.MenuActions(PetCharacter.Bubu).Count() == 5, "Invalid action menu.");
             Check(library.MenuInteractions(false).Count() == 6 && library.MenuInteractions(true).Count() == 6, "Invalid interaction menus.");
             foreach (var id in new[] { "wx-0150", "wx-0183" })
@@ -111,6 +134,7 @@ internal static class ReleaseVerifier
             {
                 success = true, version = typeof(ReleaseVerifier).Assembly.GetName().Version?.ToString(3), assets = untouched.Assets.Count,
                 interactions = library.Rules.Interactions.Count, sampledFrames = untouched.Assets.Count * 2,
+                transparentStickers, transparentFrames,
                 exportedOriginals = untouched.Assets.Count, batchExport = true, userUploadExport = true,
                 userDataIsolated = true, deskSceneEmbedded = true, physicalKeyMapping = true, deskLicenseIncluded = true,
                 reminderVoiceClips = ReminderService.Scripts.Count() * 2,

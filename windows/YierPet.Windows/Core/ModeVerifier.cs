@@ -112,6 +112,18 @@ internal static class ModeVerifier
                 !saved.DesktopEnabled && saved.Desk.KeyboardLayout == "108" && saved.Desk.ClickThrough, "both off and persisted");
             app.SetModes(true, false);
             Check(app.Duo.Yier.IsVisible && app.Duo.Bubu.IsVisible, "restore");
+            var duo = app.Duo;
+            var additions = duo.Library.AvailableInteractions
+                .Where(r => r.AssetIds.Any(id => id.StartsWith("tn-", StringComparison.Ordinal))).ToArray();
+            Check(additions.Length >= 10, "Tenor interactions available");
+            foreach (var rule in additions)
+            {
+                Check(duo.RequestManualInteraction(rule), "start " + rule.Id);
+                for (int i = 0; i < 300 && duo.Phase == InteractionPhase.Approaching; i++) duo.Advance(.05);
+                Check(rule.IsLinked ? duo.Phase == InteractionPhase.Linked : duo.Pair.IsVisible, "play " + rule.Id);
+                for (int i = 0; i < 300 && duo.IsInteracting; i++) duo.Advance(.05);
+                Check(!duo.IsInteracting && duo.Yier.IsVisible && duo.Bubu.IsVisible, "finish " + rule.Id);
+            }
             Check(app.Duo.RequestPair(PairAction.Hug), "start pair interaction");
             for (int i = 0; i < 300 && !app.Duo.Pair.IsVisible; i++) app.Duo.Advance(0.05);
             Check(app.Duo.Pair.IsVisible, "shared pair window");

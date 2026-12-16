@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>com.sduwcdd.yierpet.mac</string>
+<key>CFBundleName</key><string>YierPet</string>
+<key>CFBundleDisplayName</key><string>一二和布布</string>
+<key>CFBundleExecutable</key><string>YierPet</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundleShortVersionString</key><string>0.0.7</string>
+<key>CFBundleVersion</key><string>7</string>
+<key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
+<key>LSUIElement</key><true/>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>NSInputMonitoringUsageDescription</key><string>仅在开启键鼠响应时，让桌宠跟随物理按键和鼠标动作。不会保存或传输输入内容。</string>
+</dict></plist>

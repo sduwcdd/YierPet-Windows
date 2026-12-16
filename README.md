@@ -1,14 +1,25 @@
-# 一二和布布 · Windows 桌宠
+# 一二和布布 · Windows 与 Mac 桌宠
 
 <img src="windows/YierPet.Windows/Assets/app-icon.png" alt="一二和布布" width="180">
 
 让一二和布布在桌面上独立活动、走路、播放表情，也能按关联规则靠近、交换站位、一起互动。你可以上传自己的 GIF / PNG，填写动作说明，自由配置搭配和右键菜单。
 
-本仓库专注于 **Windows 桌面应用**，使用 .NET 8 / WPF 开发。
+## 下载 v0.0.7
 
-## v0.0.5 · 双屏陪伴
+| 系统 | 下载 | 使用方法 |
+| --- | --- | --- |
+| Windows 10 1809 及以上，x64 | [Windows 完整版 EXE](https://github.com/sduwcdd/YierPet-Windows/releases/download/v0.0.7/YierPet-Windows-v0.0.7-win-x64.exe) | 先退出旧版，再双击运行。键鼠陪伴需要 WebView2。 |
+| macOS 13 及以上，Apple 芯片和 Intel | [Mac 通用预览版 ZIP](https://github.com/sduwcdd/YierPet-Windows/releases/download/v0.0.7/YierPet-v0.0.7-macOS-native-universal.zip) | 解压后将 `YierPet.app` 拖到“应用程序”。打开后，点击菜单栏的“一二 ♡ 布布”。 |
 
-**[下载 v0.0.5 完整 EXE（Windows x64）](https://github.com/sduwcdd/YierPet-Windows/releases/download/v0.0.5/YierPet-Windows-v0.0.5-win-x64.exe)** · [发布说明与校验文件](https://github.com/sduwcdd/YierPet-Windows/releases/tag/v0.0.5)
+两个版本均可单独开启双人桌宠和键鼠陪伴。Mac 版采用临时签名，未经 Apple 公证，系统可能拦截首次打开。个人表情上传与编辑、语音、抛接及开机启动目前仅限 Windows。详见 [Mac 使用说明](macos/README.md) 和 [发布说明与校验文件](https://github.com/sduwcdd/YierPet-Windows/releases/tag/v0.0.7)。
+
+## 新增 11 张动图和 10 组互动
+
+在表情库搜索 `Tenor` 即可查看新表情。新增 8 组同框动作，以及「一桶爱心送给你」「一起捏捏脸」两组联动。详见[本版说明](docs/releases/0.0.7.md)。
+
+双人桌宠和表情库预览会隐藏 47 个内置表情的矩形底色。下载的原文件保持不变。想寻找更多动图，可按[查找和添加新表情](docs/add-sticker-pack.md)在本地生成候选页。桌宠运行时不会联网查找表情。
+
+## Windows 版使用说明
 
 运行后，右键任意角色选择 **陪伴中心**，或单击 Windows 系统托盘里的熊熊图标。两项陪伴可同时开启，也可全部关闭，设置会自动保存。关闭陪伴中心后应用保留在托盘，右键托盘可退出。
 
@@ -25,7 +36,7 @@
 
 ## 下载与使用
 
-1. 下载 `YierPet-Windows-v0.0.5-win-x64.exe`，放到准备长期保存的位置。升级前请先从托盘或角色右键菜单退出旧版。
+1. 下载 `YierPet-Windows-v0.0.7-win-x64.exe`，放到准备长期保存的位置。升级前请先从托盘或角色右键菜单退出旧版。
 2. 双击运行。一二和布布会出现在主屏幕右下角附近。
 3. **在角色身上右键**，打开“表情与互动 · 上传 / 编辑”，即可搜索、预览、播放或上传表情。
 4. 结束使用时，在角色身上右键 → **退出**。
@@ -37,9 +48,9 @@
 ## 可以做什么
 
 - **双角色独立活动**：一位正在播放表情时，另一位仍可独立活动；可单独隐藏角色，至少保留一位。
-- **522 张内置原表情**：微信合集 492 项、GetStickerPack 30 项；包含 GIF 和静态原图，支持按编号、动作及回应说明搜索。
+- **533 张内置原表情**：微信合集 492 项、GetStickerPack 30 项、Tenor 11 项。支持按编号、动作及回应说明搜索。
 - **原图走路**：一二使用 `wx-0150`，布布使用 `wx-0183`；处理 GIF 循环造成的横向回跳，右行时镜像。
-- **225 条互动规则**：其中 114 组由两个单人表情搭配。固定左右的组合先走到指定位置；无左右要求的组合保持原顺序；追逐时布布在前。
+- **235 条互动规则**：其中 116 组由两个单人表情搭配。固定左右的组合先走到指定位置；无左右要求的组合保持原顺序；追逐时布布在前。
 - **下载原表情**：单张保存 GIF / PNG / JPG，或把当前筛选的所有表情导出为 ZIP，附动作说明、来源和关联配置。
 - **自定义表情与互动**：上传 GIF / PNG、填写说明、设置多个联动候选、触发方、时长、左右关系和菜单入口。
 - **鼠标交互**：拖拽、抛掷、单击招呼；可开启布布跟随一二。
@@ -111,15 +122,15 @@
 
 **为什么两个表情没有自动联动？** 检查“自动互动”、双方可见状态、关系是否启用，以及双方素材是否停用。自动联动要等待双方空闲和冷却结束；拖动、抛掷、右键菜单或已有表情会暂时阻止触发。可在表情库手动点“播放这组联动”验证配置。
 
-**为什么有些表情不动或有底色？** 部分内置素材本身是静态 PNG；原图的文字、道具及底色会保留。上传器也不会自动去除背景。
+**为什么有些表情不动或有底色？** 部分内置素材是静态 PNG。v0.0.7 只处理已检查的 47 个内置表情，保留画面中的道具和场景。自行上传的表情按原图显示。
 
 **Windows 提示未知发布者？** 当前发布包未做代码签名。请核对下载来源为本仓库 Release，并可使用该页的 `SHA256SUMS.txt` 校验文件；不要关闭系统防护。
 
 **想直接打开表情库？** 给 EXE 添加 `--library` 启动参数即可；请先退出已有实例。
 
 ```powershell
-& .\YierPet-Windows-v0.0.5-win-x64.exe --library
-Get-FileHash .\YierPet-Windows-v0.0.5-win-x64.exe -Algorithm SHA256
+& .\YierPet-Windows-v0.0.7-win-x64.exe --library
+Get-FileHash .\YierPet-Windows-v0.0.7-win-x64.exe -Algorithm SHA256
 ```
 
 ## 源码与语音恢复
@@ -136,13 +147,13 @@ cd YierPet-Windows
 .\windows\build-windows.ps1 -Run
 ```
 
-构建 `v0.0.5` 完整单文件 EXE 并验证素材
+构建 `v0.0.7` 完整单文件 EXE 并验证素材
 
 ```powershell
-.\windows\publish-release.ps1 -Version 0.0.5
+.\windows\publish-release.ps1 -Version 0.0.7
 ```
 
-输出在 `windows/artifacts/release-0.0.5/`。若要从源码安装到当前用户目录并创建桌面、开机启动快捷方式，可运行 `windows/install-windows.ps1`。
+输出在 `windows/artifacts/release-0.0.7/`。若要从源码安装到当前用户目录并创建桌面、开机启动快捷方式，可运行 `windows/install-windows.ps1`。
 
 ```text
 windows/YierPet.Windows/   WPF 应用、行为协调、表情库和编辑器

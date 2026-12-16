@@ -39,8 +39,16 @@ jobs:
         run: |
           $version = $env:RELEASE_TAG.Substring(1)
           $folder = "windows/artifacts/release-$version"
-          gh release view $env:RELEASE_TAG --json tagName 2>$null
+          $existing = gh release view $env:RELEASE_TAG --json assets,isDraft 2>$null
           if ($LASTEXITCODE -eq 0) {
+            $published = $existing | ConvertFrom-Json
+            $names = $published.assets.name
+            if (!$published.isDraft -and $names -contains "YierPet-Windows-v$version-win-x64.exe" -and
+                $names -contains "YierPet-v$version-macOS-native-universal.zip" -and
+                $names -contains 'SHA256SUMS.txt' -and $names -contains 'verification.json') {
+              Write-Host 'Both platforms are already published. Keeping verified assets unchanged.'
+              exit 0
+            }
             throw 'Release already exists. Existing published assets will not be overwritten.'
           }
           gh release create $env:RELEASE_TAG "$folder/YierPet-Windows-v$version-win-x64.exe" "$folder/SHA256SUMS.txt" "$folder/verification.json" --verify-tag --title "一二和布布 v$version" --notes-file "docs/releases/$version.md"

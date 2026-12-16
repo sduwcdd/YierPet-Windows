@@ -1,0 +1,157 @@
+{
+  "entries": [
+    {
+      "id": "tn-0001",
+      "role": "pair",
+      "observedAction": "一二和布布背对画面，一二伸手轻拍布布。",
+      "partnerPossibility": "布布站在身边，和一二一起背朝桌面。",
+      "category": "撒娇",
+      "positionRequirement": "bubu-left",
+      "positionNote": "布布在左，一二从右边伸手。",
+      "sourceLayout": "bubu-left",
+      "reviewStatus": "sampled-reviewed",
+      "matches": []
+    },
+    {
+      "id": "tn-0002",
+      "role": "yier",
+      "observedAction": "一二握起双拳，鼓起脸颊，眯着眼睛噘嘴。",
+      "partnerPossibility": "布布跟着挤挤脸，两人一起做鬼脸。",
+      "category": "表情",
+      "positionRequirement": "any",
+      "positionNote": "两人都朝前做表情，保持当前顺序。",
+      "sourceLayout": "single",
+      "reviewStatus": "sampled-reviewed",
+      "matches": [
+        {
+          "assetId": "wx-0491",
+          "interactionId": "sem-tn-0002-wx-0491",
+          "mode": "simultaneous",
+          "triggersPartner": true
+        }
+      ]
+    },
+    {
+      "id": "tn-0003",
+      "role": "pair",
+      "observedAction": "一二躺着仰起脸，布布俯身贴近，旁边冒出一颗小爱心。",
+      "partnerPossibility": "布布低头时，一二仰着脸回应。",
+      "category": "亲近",
+      "positionRequirement": "yier-left",
+      "positionNote": "一二的脸在左下，布布从右上方靠近。",
+      "sourceLayout": "yier-left",
+      "reviewStatus": "sampled-reviewed",
+      "matches": []
+    },
+    {
+      "id": "tn-0004",
+      "role": "pair",
+      "observedAction": "布布戴白鸟帽，一二戴火烈鸟帽，两人的帽子跟着点头晃动。",
+      "partnerPossibility": "两人面对镜头一起点头。",
+      "category": "点头",
+      "positionRequirement": "bubu-left",
+      "positionNote": "布布戴白鸟帽站左侧，一二戴粉色帽站右侧。",
+      "sourceLayout": "bubu-left",
+      "reviewStatus": "sampled-reviewed",
+      "matches": []
+    },
+    {
+      "id": "tn-0005",
+      "role": "pair",
+      "observedAction": "一二从侧面抱紧布布，头顶的爱心轻轻跳动。",
+      "partnerPossibility": "布布闭上眼，贴着一二的脸。",
+      "category": "拥抱",
+      "positionRequirement": "yier-left",
+      "positionNote": "一二从左边伸手抱住右边的布布。",
+      "sourceLayout": "yier-left",
+      "reviewStatus": "sampled-reviewed",
+      "matches": []
+    },
+    {
+      "id": "tn-0006",
+      "role": "pair",
+      "observedAction": "一二坐在布布肩上，两只手在布布耳朵旁轻轻摆动。",
+      "partnerPossibility": "布布稳稳托住一二。",
+      "category": "玩闹",
+      "positionRequirement": "any",
+      "positionNote": "一二在上，布布在下，入场时不用交换左右。",
+      "sourceLayout": "vertical",
+      "reviewStatus": "sampled-reviewed",
+      "matches": []
+    },
+    {
+      "id": "tn-0007",
+      "role": "pair",
+      "observedAction": "一二和布布相对站着，踮起脚凑近对方，头顶冒出爱心。",
+      "partnerPossibility": "两人一起抬起脚，靠在一起。",
+      "category": "亲近",
+      "positionRequirement": "yier-left",
+      "positionNote": "一二在左，布布在右，相向靠近。",
+      "sourceLayout": "yier-left",
+      "reviewStatus": "sampled-reviewed",
+      "matches": []
+    },
+    {
+      "id": "tn-0008",
+      "role": "pair",
+      "observedAction": "布布凑到一二脸边亲一下，粉色爱心在头顶散开。",
+      "partnerPossibility": "一二眯起眼睛，笑着张开嘴。",
+      "category": "亲近",
+      "positionRequirement": "yier-left",
+      "positionNote": "一二在左侧朝前，布布从右侧靠近。",
+      "sourceLayout": "yier-left",
+      "reviewStatus": "sampled-reviewed",
+      "matches": []
+    },
+    {
+      "id": "tn-0009",
+      "role": "pair",
+      "observedAction": "布布迈着小步，提着坐着一二的黄色小桶。",
+      "partnerPossibility": "一二把爪子搭在桶边，跟着布布晃动。",
+      "category": "出行",
+      "positionRequirement": "bubu-left",
+      "positionNote": "布布在左边提桶，一二在右边的桶里。",
+      "sourceLayout": "bubu-left",
+      "reviewStatus": "sampled-reviewed",
+      "matches": []
+    },
+    {
+      "id": "tn-0010",
+      "role": "bubu",
+      "observedAction": "布布把小桶往旁边倾斜，倒出一串红色爱心。",
+      "partnerPossibility": "一二在另一边接住爱心，抱在怀里。",
+      "category": "送心",
+      "positionRequirement": "bubu-left",
+      "positionNote": "布布在左侧向右倒出爱心，一二在右侧接住。",
+      "sourceLayout": "single",
+      "reviewStatus": "sampled-reviewed",
+      "matches": [
+        {
+          "assetId": "tn-0011",
+          "interactionId": "sem-tn-0011-tn-0010",
+          "mode": "simultaneous",
+          "triggersPartner": true
+        }
+      ]
+    },
+    {
+      "id": "tn-0011",
+      "role": "yier",
+      "observedAction": "爱心从左上方落下，一二伸出手，把爱心抱在胸前。",
+      "partnerPossibility": "布布从左侧倒出一桶爱心。",
+      "category": "送心",
+      "positionRequirement": "bubu-left",
+      "positionNote": "一二在右侧，面向从左边落下的爱心。",
+      "sourceLayout": "single",
+      "reviewStatus": "sampled-reviewed",
+      "matches": [
+        {
+          "assetId": "tn-0010",
+          "interactionId": "sem-tn-0011-tn-0010",
+          "mode": "simultaneous",
+          "triggersPartner": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "interactions": [
+    {
+      "id": "pair-tn-0001",
+      "name": "背后轻轻拍",
+      "mode": "composite",
+      "assetIds": [
+        "tn-0001"
+      ],
+      "leftCharacter": "bubu",
+      "automatic": true,
+      "positionRequirement": "bubu-left",
+      "positionNote": "布布在左，一二从右边伸手。",
+      "note": "一二和布布背对画面，一二伸手轻拍布布。"
+    },
+    {
+      "id": "pair-tn-0003",
+      "name": "低头亲一口",
+      "mode": "composite",
+      "assetIds": [
+        "tn-0003"
+      ],
+      "leftCharacter": "yier",
+      "automatic": true,
+      "positionRequirement": "yier-left",
+      "positionNote": "一二的脸在左下，布布从右上方靠近。",
+      "note": "一二躺着仰起脸，布布俯身贴近，旁边冒出一颗小爱心。"
+    },
+    {
+      "id": "pair-tn-0004",
+      "name": "小鸟帽点点头",
+      "mode": "composite",
+      "assetIds": [
+        "tn-0004"
+      ],
+      "leftCharacter": "bubu",
+      "automatic": true,
+      "positionRequirement": "bubu-left",
+      "positionNote": "布布戴白鸟帽站左侧，一二戴粉色帽站右侧。",
+      "note": "布布戴白鸟帽，一二戴火烈鸟帽，两人的帽子跟着点头晃动。"
+    },
+    {
+      "id": "pair-tn-0005",
+      "name": "抱住就不松手",
+      "mode": "composite",
+      "assetIds": [
+        "tn-0005"
+      ],
+      "leftCharacter": "yier",
+      "automatic": true,
+      "positionRequirement": "yier-left",
+      "positionNote": "一二从左边伸手抱住右边的布布。",
+      "note": "一二从侧面抱紧布布，头顶的爱心轻轻跳动。"
+    },
+    {
+      "id": "pair-tn-0006",
+      "name": "骑肩捏耳朵",
+      "mode": "composite",
+      "assetIds": [
+        "tn-0006"
+      ],
+      "leftCharacter": "yier",
+      "automatic": true,
+      "positionRequirement": "any",
+      "positionNote": "一二在上，布布在下，入场时不用交换左右。",
+      "note": "一二坐在布布肩上，两只手在布布耳朵旁轻轻摆动。"
+    },
+    {
+      "id": "pair-tn-0007",
+      "name": "踮脚贴贴",
+      "mode": "composite",
+      "assetIds": [
+        "tn-0007"
+      ],
+      "leftCharacter": "yier",
+      "automatic": true,
+      "positionRequirement": "yier-left",
+      "positionNote": "一二在左，布布在右，相向靠近。",
+      "note": "一二和布布相对站着，踮起脚凑近对方，头顶冒出爱心。"
+    },
+    {
+      "id": "pair-tn-0008",
+      "name": "脸颊亲亲",
+      "mode": "composite",
+      "assetIds": [
+        "tn-0008"
+      ],
+      "leftCharacter": "yier",
+      "automatic": true,
+      "positionRequirement": "yier-left",
+      "positionNote": "一二在左侧朝前，布布从右侧靠近。",
+      "note": "布布凑到一二脸边亲一下，粉色爱心在头顶散开。"
+    },
+    {
+      "id": "pair-tn-0009",
+      "name": "提着小桶出发",
+      "mode": "composite",
+      "assetIds": [
+        "tn-0009"
+      ],
+      "leftCharacter": "bubu",
+      "automatic": true,
+      "positionRequirement": "bubu-left",
+      "positionNote": "布布在左边提桶，一二在右边的桶里。",
+      "note": "布布迈着小步，提着坐着一二的黄色小桶。"
+    },
+    {
+      "id": "sem-tn-0002-wx-0491",
+      "name": "一起捏捏脸",
+      "mode": "simultaneous",
+      "assetIds": [
+        "tn-0002",
+        "wx-0491"
+      ],
+      "triggerIds": [
+        "tn-0002",
+        "wx-0491"
+      ],
+      "durationSeconds": 3.6,
+      "automatic": true,
+      "leftCharacter": "yier",
+      "positionRequirement": "any",
+      "positionNote": "两人都朝前做表情，保持当前顺序。",
+      "note": "布布跟着挤挤脸，两人一起做鬼脸。"
+    },
+    {
+      "id": "sem-tn-0011-tn-0010",
+      "name": "一桶爱心送给你",
+      "mode": "simultaneous",
+      "assetIds": [
+        "tn-0011",
+        "tn-0010"
+      ],
+      "triggerIds": [
+        "tn-0011",
+        "tn-0010"
+      ],
+      "durationSeconds": 5.3,
+      "automatic": true,
+      "leftCharacter": "bubu",
+      "positionRequirement": "bubu-left",
+      "positionNote": "一二在右侧，面向从左边落下的爱心。",
+      "note": "布布从左侧倒出一桶爱心。"
+    }
+  ]
+}

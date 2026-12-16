@@ -238,7 +238,12 @@ public sealed partial class StickerLibrary
         return image;
     }
     public BitmapSource Baseline(PetCharacter character) => Read(character == PetCharacter.Yier ? "baseline/yier.png" : "baseline/bubu.png");
-    public BitmapSource Poster(StickerAsset asset) => asset.IsLocomotion ? Frame(asset, 0) : Read(asset.Poster);
+    public BitmapSource Poster(StickerAsset asset) => asset.Id switch
+    {
+        "wx-0034" or "wx-0141" => Frame(asset, asset.FrameCount * 2 / 3),
+        _ when asset.IsLocomotion => Frame(asset, 0),
+        _ => StickerBackdrop.ForDisplay(asset.Id, asset.FrameCount / 3, Read(asset.Poster))
+    };
     public BitmapSource Frame(StickerAsset asset, int index, bool mirror = false, bool stabilizeLocomotion = false)
     {
         index = ((index % asset.FrameCount) + asset.FrameCount) % asset.FrameCount;
@@ -253,7 +258,7 @@ public sealed partial class StickerLibrary
                 _stabilizedWalkFrames[(asset.Id, index)] = stable = StabilizeWalk(frame);
             return Mirror(stable, mirror);
         }
-        return Mirror(frame, mirror);
+        return Mirror(StickerBackdrop.ForDisplay(asset.Id, index, frame), mirror);
     }
 
     // Original walk GIFs translate the whole character across their canvas, then

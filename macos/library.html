@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>表情与互动</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f5ef;color:#4b382f;font:14px -apple-system,'PingFang SC',sans-serif}
+header{position:sticky;top:0;background:#f8f5eff7;padding:23px 26px 15px;border-bottom:1px solid #e9e2d8;z-index:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:23px;letter-spacing:.4px;margin:0}input{padding:10px 14px;background:white;border:1px solid #ded7cb;border-radius:12px;min-width:225px;font:inherit}
+button{cursor:pointer;font:inherit;border:0;color:inherit;padding:7px 14px;background:transparent;border-radius:18px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+button:hover{background:#efe8dd}
+button[aria-pressed=true]{background:#466c61;color:#fff}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:13px;padding:20px 26px}
+main button{padding:12px;background:#fff;border:1px solid #ede6db;border-radius:16px;min-width:0;text-align:left}
+main button:hover{background:#fffdfa;border-color:#92b0a3}
+strong,small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small,output{color:#786d61;font-size:12px;margin-top:5px}
+figure{margin:0 0 10px;height:110px;display:flex;justify-content:center;align-items:center;background:#f6efe6;border-radius:10px}
+img{height:100%;min-width:0;object-fit:contain;flex:1}
+p{color:#866d58;font-size:13px;margin:5px 0 16px}
+output[data-state=bad]{color:#aa4027}
+</style></head>
+<body><header><div class="row"><h1>表情与互动</h1><input id="query" type="search" placeholder="搜索动作、编号或 Tenor" aria-label="搜索表情"></div>
+<p>点选卡片在桌面播放。双人互动需要一二和布布在同一块屏幕上。</p>
+<div class="row"><nav></nav><output role="status"></output></div></header>
+<main></main><script src="data.js"></script><script src="library.js"></script></body></html>
