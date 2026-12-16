@@ -1,0 +1,38 @@
+name: Verify and publish Mac 0.0.8
+on:
+  push:
+    branches: [release/macos-0.0.8]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publish only the verified Mac draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$REPO" = sduwcdd/YierPet-Windows
+          repo="repos/$REPO"
+          commit=3055ba1a534d7a9c74cb7930f21c90819456e868
+          tag=macos-v0.0.8
+          test "$(gh api "$repo/commits/main" --jq .sha)" = "$commit"
+          gh api "$repo/releases" > releases.json
+          jq -e 'all(.[]; .tag_name != "macos-v0.0.8")' releases.json >/dev/null
+          id=$(jq -er '[.[] | select(.draft and (.name | startswith("一二和布布 · Mac v0.0.8")))] | select(length == 1) | .[0].id' releases.json)
+          gh api "$repo/releases/$id" > draft.json
+          jq -e '.draft and (.assets | length == 2) and all(.assets[]; .state == "uploaded")' draft.json >/dev/null
+          for file in SHA256SUMS.txt YierPet-v0.0.8-macOS-native-universal.zip; do
+            asset=$(jq -er --arg file "$file" '.assets[] | select(.name==$file) | .id' draft.json)
+            gh api "$repo/releases/assets/$asset" -H 'Accept: application/octet-stream' > "$file"
+          done
+          echo 'ae4d4ddc92a8238059d09a91861b8ae70d5866e48cac9f9a87302d0fb1f8f01f  SHA256SUMS.txt' | sha256sum -c -
+          sha256sum -c SHA256SUMS.txt
+          gh api "$repo/contents/docs/releases/macos-0.0.8.md?ref=$commit" -H 'Accept: application/vnd.github.raw+json' > notes.md
+          test -s notes.md
+          jq -n --arg tag "$tag" --arg target "$commit" --rawfile body notes.md '{tag_name:$tag,target_commitish:$target,body:$body,draft:false,prerelease:false,make_latest:"true"}' > publish.json
+          gh api --method PATCH "$repo/releases/$id" --input publish.json --jq .html_url
